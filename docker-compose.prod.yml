@@ -1,0 +1,26 @@
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  api:
+    image: ghcr.io/david26044/meditourism:${ETIQUETA_IMAGEN}
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx384m
+
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - datos-caddy:/data
+    depends_on:
+      - api
+
+volumes:
+  datos-caddy:
