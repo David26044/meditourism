@@ -1,10 +1,10 @@
 variable "ambiente" {
-  description = "Nombre del ambiente: qa o prod"
+  description = "Nombre del ambiente: dev o prod"
   type        = string
 
   validation {
-    condition     = contains(["qa", "prod"], var.ambiente)
-    error_message = "El ambiente debe ser qa o prod."
+    condition     = contains(["dev", "prod"], var.ambiente)
+    error_message = "El ambiente debe ser dev o prod."
   }
 }
 

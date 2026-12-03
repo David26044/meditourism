@@ -35,7 +35,7 @@ aws ssm get-parameters-by-path \
 
 # Configuración del ambiente (no secreta)
 cat >> .env <<FIN
-SPRING_PROFILES_ACTIVE=prod
+SPRING_PROFILES_ACTIVE=${ambiente}
 ETIQUETA_IMAGEN=${rama}
 DOMINIO=${dominio}
 APP_EMAIL_VERIFICATION_URL=https://${dominio}/system/api/auth/verify-email
