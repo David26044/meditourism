@@ -56,7 +56,7 @@ data "aws_caller_identity" "actual" {}
 data "aws_region" "actual" {}
 
 locals {
-  otro_ambiente  = var.ambiente == "qa" ? "prod" : "qa"
+  otro_ambiente  = var.ambiente == "dev" ? "prod" : "dev"
   rama           = var.ambiente == "prod" ? "main" : "develop"
   arn_parametros = "arn:aws:ssm:${data.aws_region.actual.region}:${data.aws_caller_identity.actual.account_id}:parameter/meditourism"
 }
