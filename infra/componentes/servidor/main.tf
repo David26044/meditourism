@@ -149,3 +149,52 @@ resource "aws_eip" "servidor" {
     Name = "meditourism-${var.ambiente}"
   }
 }
+
+data "aws_iam_openid_connect_provider" "github" {
+  url = "https://token.actions.githubusercontent.com"
+}
+
+resource "aws_iam_role" "despliegue" {
+  name = "meditourism-${var.ambiente}-despliegue"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Federated = data.aws_iam_openid_connect_provider.github.arn }
+      Action    = "sts:AssumeRoleWithWebIdentity"
+      Condition = {
+        StringEquals = {
+          "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+          "token.actions.githubusercontent.com:sub" = "repo:David26044/meditourism:environment:${var.ambiente}"
+        }
+      }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "despliegue" {
+  name = "enviar-comandos"
+  role = aws_iam_role.despliegue.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "EnviarComandoAlServidor"
+        Effect = "Allow"
+        Action = "ssm:SendCommand"
+        Resource = [
+          aws_instance.servidor.arn,
+          "arn:aws:ssm:${data.aws_region.actual.region}::document/AWS-RunShellScript",
+        ]
+      },
+      {
+        Sid      = "VerResultadoDelComando"
+        Effect   = "Allow"
+        Action   = "ssm:GetCommandInvocation"
+        Resource = "*"
+      },
+    ]
+  })
+}
